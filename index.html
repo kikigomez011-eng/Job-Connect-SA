@@ -528,6 +528,42 @@ footer {
     </section>
     <!-- END EMPLOYER REGISTRATION -->
 
+<!-- JOB SEEKER REGISTRATION -->
+<section id="jobSeekerRegistration">
+  <h2>Register as a Job Seeker</h2>
+  <form id="jobSeekerRegisterForm">
+    <input id="jobSeekerFullName" type="text" placeholder="Full Name" required>
+    <input id="jobSeekerEmail" type="email" placeholder="Email Address" required>
+    <input id="jobSeekerPhone" type="tel" placeholder="Phone Number" required>
+    <input id="jobSeekerPassword" type="password" placeholder="Password (minimum 12 characters)" minlength="12" required>
+    <input id="jobSeekerConfirmPassword" type="password" placeholder="Confirm Password" required>
+    <button type="submit">Create Job Seeker Account</button>
+    <p id="jobSeekerRegistrationMessage"></p>
+  </form>
+</section>
+
+<!-- JOB SEEKER LOGIN -->
+<section id="jobSeekerLogin">
+  <h2>Job Seeker Login</h2>
+  <form id="jobSeekerLoginForm">
+    <input id="jobSeekerLoginEmail" type="email" placeholder="Email Address" required>
+    <input id="jobSeekerLoginPassword" type="password" placeholder="Password" required>
+    <button type="submit">Login as Job Seeker</button>
+    <p id="jobSeekerLoginMessage"></p>
+  </form>
+</section>
+
+<!-- EMPLOYER LOGIN -->
+<section id="employerLogin">
+  <h2>Employer Login</h2>
+  <form id="employerLoginForm">
+    <input id="employerLoginEmail" type="email" placeholder="Company Email" required>
+    <input id="employerLoginPassword" type="password" placeholder="Password" required>
+    <button type="submit">Login as Employer</button>
+    <p id="employerLoginMessage"></p>
+  </form>
+</section>
+
 </main>
 
 <footer>
@@ -791,6 +827,84 @@ document.getElementById("employerRegistrationForm").addEventListener("submit", a
 });
 
 searchJobs();
+const API_URL = "https://job-connect-sa-api.kikigomez011.workers.dev";
+
+// JOB SEEKER REGISTRATION
+document.getElementById("jobSeekerRegisterForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const fullName = document.getElementById("jobSeekerFullName").value.trim();
+  const email = document.getElementById("jobSeekerEmail").value.trim();
+  const phone = document.getElementById("jobSeekerPhone").value.trim();
+  const password = document.getElementById("jobSeekerPassword").value;
+  const confirmPassword = document.getElementById("jobSeekerConfirmPassword").value;
+  const message = document.getElementById("jobSeekerRegistrationMessage");
+
+  if (password.length < 12) {
+    message.textContent = "Password must contain at least 12 characters.";
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    message.textContent = "Passwords do not match.";
+    return;
+  }
+
+  try {
+    const response = await fetch(API_URL + "/register-job-seeker", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fullName, email, phone, password })
+    });
+
+    const result = await response.json();
+    message.textContent = result.message || result.error || "Registration response received.";
+
+    if (response.ok && result.success) {
+      this.reset();
+    }
+  } catch (error) {
+    message.textContent = "Connection error. Please try again.";
+  }
+});
+
+
+// JOB SEEKER LOGIN
+document.getElementById("jobSeekerLoginForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const email = document.getElementById("jobSeekerLoginEmail").value.trim();
+  const password = document.getElementById("jobSeekerLoginPassword").value;
+  const message = document.getElementById("jobSeekerLoginMessage");
+
+  try {
+    const response = await fetch(API_URL + "/login-job-seeker", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      message.textContent = result.message || result.error || "Login failed.";
+      return;
+    }
+
+    if (!result.token) {
+      message.textContent = "Login response missing authentication token.";
+      return;
+    }
+
+    sessionStorage.setItem("jobSeekerToken", result.token);
+    sessionStorage.setItem("jobSeekerUser", JSON.stringify(result.user));
+
+    message.textContent = "Login successful!";
+  } catch (error) {
+    message.textContent = "Connection error. Please try again.";
+  }
+});
+
 </script>
 </body>
 </html>
