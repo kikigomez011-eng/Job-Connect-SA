@@ -547,7 +547,23 @@ footer {
   <h2>Job Seeker Login</h2>
   <form id="jobSeekerLoginForm">
     <input id="jobSeekerLoginEmail" type="email" placeholder="Email Address" required>
-    <input id="jobSeekerLoginPassword" type="password" placeholder="Password" required>
+    <div style="position:relative; width:100%;">
+  <input
+    type="password"
+    id="jobSeekerLoginPassword"
+    name="password"
+    placeholder="Password"
+    autocomplete="current-password"
+    required
+    style="width:100%; padding:12px 50px 12px 12px; margin:8px 0; box-sizing:border-box;"
+  >
+
+  <button
+    type="button"
+    onclick="const p=document.getElementById('jobSeekerLoginPassword'); p.type=p.type==='password'?'text':'password'; this.textContent=p.type==='password'?'👁️':'🙈';"
+    style="position:absolute; right:12px; top:50%; transform:translateY(-50%); border:0; background:transparent; font-size:22px; cursor:pointer;"
+  >👁️</button>
+</div>
     <button type="submit">Login as Job Seeker</button>
     <p id="jobSeekerLoginMessage"></p>
   </form>
