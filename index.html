@@ -535,8 +535,41 @@ footer {
     <input id="jobSeekerFullName" type="text" placeholder="Full Name" required>
     <input id="jobSeekerEmail" type="email" placeholder="Email Address" required>
     <input id="jobSeekerPhone" type="tel" placeholder="Phone Number" required>
-    <input id="jobSeekerPassword" type="password" placeholder="Password (minimum 12 characters)" minlength="12" required>
-    <input id="jobSeekerConfirmPassword" type="password" placeholder="Confirm Password" required>
+    <div style="position:relative; width:100%;">
+  <input
+    type="password"
+    id="jobSeekerPassword"
+    name="password"
+    placeholder="Create Password"
+    minlength="12"
+    autocomplete="new-password"
+    required
+    style="width:100%; padding:12px 50px 12px 12px; box-sizing:border-box;"
+  >
+  <button
+    type="button"
+    onclick="const p=document.getElementById('jobSeekerPassword'); p.type=p.type==='password'?'text':'password'; this.textContent=p.type==='password'?'👁️':'🙈';"
+    style="position:absolute; right:12px; top:50%; transform:translateY(-50%); border:0; background:transparent; font-size:22px;"
+  >👁️</button>
+</div>
+
+<div style="position:relative; width:100%;">
+  <input
+    type="password"
+    id="jobSeekerConfirmPassword"
+    name="confirmPassword"
+    placeholder="Confirm Password"
+    minlength="12"
+    autocomplete="new-password"
+    required
+    style="width:100%; padding:12px 50px 12px 12px; box-sizing:border-box;"
+  >
+  <button
+    type="button"
+    onclick="const p=document.getElementById('jobSeekerConfirmPassword'); p.type=p.type==='password'?'text':'password'; this.textContent=p.type==='password'?'👁️':'🙈';"
+    style="position:absolute; right:12px; top:50%; transform:translateY(-50%); border:0; background:transparent; font-size:22px;"
+  >👁️</button>
+</div>
     <button type="submit">Create Job Seeker Account</button>
     <p id="jobSeekerRegistrationMessage"></p>
   </form>
