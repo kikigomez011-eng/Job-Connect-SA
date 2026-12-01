@@ -558,7 +558,22 @@ footer {
   <h2>Employer Login</h2>
   <form id="employerLoginForm">
     <input id="employerLoginEmail" type="email" placeholder="Company Email" required>
-    <input id="employerLoginPassword" type="password" placeholder="Password" required>
+    <div style="position:relative; width:100%;">
+  <input
+    id="employerLoginPassword"
+    type="password"
+    name="password"
+    placeholder="Enter your password"
+    autocomplete="current-password"
+    required
+    style="width:100%; padding:12px 50px 12px 12px; box-sizing:border-box;"
+  >
+  <button
+    type="button"
+    id="toggleEmployerLoginPassword"
+    style="position:absolute; right:12px; top:50%; transform:translateY(-50%); border:0; background:transparent; cursor:pointer; font-size:20px;"
+  >👁️</button>
+</div>
     <button type="submit">Login as Employer</button>
     <p id="employerLoginMessage"></p>
   </form>
@@ -904,7 +919,65 @@ document.getElementById("jobSeekerLoginForm").addEventListener("submit", async f
     message.textContent = "Connection error. Please try again.";
   }
 });
+// EMPLOYER LOGIN
+const employerLoginForm = document.getElementById("employerLoginForm");
 
+if (employerLoginForm) {
+  employerLoginForm.addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const email = document.getElementById("employerLoginEmail").value.trim();
+    const password = document.getElementById("employerLoginPassword").value;
+    const message = document.getElementById("employerLoginMessage");
+    const button = employerLoginForm.querySelector('button[type="submit"]');
+
+    message.textContent = "Logging in...";
+    button.disabled = true;
+
+    try {
+      const response = await fetch(
+        "https://job-connect-sa-api.kikigomez011.workers.dev/employer-login",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ email, password })
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        message.textContent =
+          result.error || result.message || "Login failed. Check your details.";
+        return;
+      }
+
+      message.textContent = "Employer login successful!";
+
+    } catch (error) {
+      message.textContent = "Connection error. Please try again.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
+// SHOW / HIDE EMPLOYER PASSWORD
+const employerEye = document.getElementById("toggleEmployerLoginPassword");
+
+if (employerEye) {
+  employerEye.addEventListener("click", function() {
+    const password = document.getElementById("employerLoginPassword");
+
+    password.type =
+      password.type === "password" ? "text" : "password";
+
+    employerEye.textContent =
+      password.type === "password" ? "👁️" : "🙈";
+  });
+}
 </script>
 </body>
 </html>
