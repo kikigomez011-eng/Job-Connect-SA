@@ -928,7 +928,9 @@ document.getElementById("jobSeekerRegisterForm").addEventListener("submit", asyn
       this.reset();
     }
   } catch (error) {
-    message.textContent = "Connection error. Please try again.";
+  console.error("Job seeker registration error:", error);
+  message.textContent = "Registration error: " + error.message;
+}
   }
 });
 
