@@ -893,83 +893,104 @@ document.getElementById("employerRegistrationForm").addEventListener("submit", a
 searchJobs();
 const API_URL = "https://job-connect-sa-api.kikigomez011.workers.dev";
 
+
 // JOB SEEKER REGISTRATION
-document.getElementById("jobSeekerRegisterForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
+const JOB_API = "https://job-connect-sa-api.kikigomez011.workers.dev";
 
-  const fullName = document.getElementById("jobSeekerFullName").value.trim();
-  const email = document.getElementById("jobSeekerEmail").value.trim();
-  const phone = document.getElementById("jobSeekerPhone").value.trim();
-  const password = document.getElementById("jobSeekerPassword").value;
-  const confirmPassword = document.getElementById("jobSeekerConfirmPassword").value;
-  const message = document.getElementById("jobSeekerRegistrationMessage");
+const jobSeekerRegisterForm = document.getElementById("jobSeekerRegisterForm");
 
-  if (password.length < 12) {
-    message.textContent = "Password must contain at least 12 characters.";
-    return;
-  }
+if (jobSeekerRegisterForm) {
+  jobSeekerRegisterForm.addEventListener("submit", async function(e) {
+    e.preventDefault();
 
-  if (password !== confirmPassword) {
-    message.textContent = "Passwords do not match.";
-    return;
-  }
+    const fullName = document.getElementById("jobSeekerFullName").value.trim();
+    const email = document.getElementById("jobSeekerEmail").value.trim();
+    const phone = document.getElementById("jobSeekerPhone").value.trim();
+    const password = document.getElementById("jobSeekerPassword").value;
+    const confirmPassword = document.getElementById("jobSeekerConfirmPassword").value;
+    const message = document.getElementById("jobSeekerRegistrationMessage");
 
-  try {
-    const response = await fetch(API_URL + "/register-job-seeker", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fullName, email, phone, password })
-    });
-
-    const result = await response.json();
-    message.textContent = result.message || result.error || "Registration response received.";
-
-    if (response.ok && result.success) {
-      this.reset();
+    if (password.length < 12) {
+      message.textContent = "Password must contain at least 12 characters.";
+      return;
     }
-  } catch (error) {
-  console.error("Job seeker registration error:", error);
-  message.textContent = "Registration error: " + error.message;
+
+    if (password !== confirmPassword) {
+      message.textContent = "Passwords do not match.";
+      return;
+    }
+
+    message.textContent = "Registering...";
+
+    try {
+      const response = await fetch(JOB_API + "/register-job-seeker", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fullName, email, phone, password })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        message.textContent = result.message || result.error || "Registration failed.";
+        return;
+      }
+
+      message.textContent = "Registration successful! You can now log in.";
+      this.reset();
+
+    } catch (error) {
+      console.error(error);
+      message.textContent = "Connection error. Please try again.";
+    }
+  });
 }
-  }
-});
 
 
 // JOB SEEKER LOGIN
-document.getElementById("jobSeekerLoginForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
+const jobSeekerLoginForm = document.getElementById("jobSeekerLoginForm");
 
-  const email = document.getElementById("jobSeekerLoginEmail").value.trim();
-  const password = document.getElementById("jobSeekerLoginPassword").value;
-  const message = document.getElementById("jobSeekerLoginMessage");
+if (jobSeekerLoginForm) {
+  jobSeekerLoginForm.addEventListener("submit", async function(e) {
+    e.preventDefault();
 
-  try {
-    const response = await fetch(API_URL + "/login-job-seeker", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password })
-    });
+    const email = document.getElementById("jobSeekerLoginEmail").value.trim();
+    const password = document.getElementById("jobSeekerLoginPassword").value;
+    const message = document.getElementById("jobSeekerLoginMessage");
 
-    const result = await response.json();
+    message.textContent = "Logging in...";
 
-    if (!response.ok || !result.success) {
-      message.textContent = result.message || result.error || "Login failed.";
-      return;
+    try {
+      const response = await fetch(JOB_API + "/login-job-seeker", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        message.textContent = result.message || result.error || "Incorrect email or password.";
+        return;
+      }
+
+      if (!result.token) {
+        message.textContent = "Login failed: authentication token missing.";
+        return;
+      }
+
+      sessionStorage.setItem("jobSeekerToken", result.token);
+      sessionStorage.setItem("jobSeekerUser", JSON.stringify(result.user));
+
+      message.textContent = "Login successful!";
+
+    } catch (error) {
+      console.error(error);
+      message.textContent = "Connection error. Please try again.";
     }
+  });
+}
 
-    if (!result.token) {
-      message.textContent = "Login response missing authentication token.";
-      return;
-    }
-
-    sessionStorage.setItem("jobSeekerToken", result.token);
-    sessionStorage.setItem("jobSeekerUser", JSON.stringify(result.user));
-
-    message.textContent = "Login successful!";
-  } catch (error) {
-    message.textContent = "Connection error. Please try again.";
-  }
-});
 // EMPLOYER LOGIN
 const employerLoginForm = document.getElementById("employerLoginForm");
 
