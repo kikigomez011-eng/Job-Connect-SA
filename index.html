@@ -957,6 +957,7 @@ if (!response.ok || result.success === false) {
 }
 
 
+
 // JOB SEEKER LOGIN
 const jobSeekerLoginForm = document.getElementById("jobSeekerLoginForm");
 
@@ -980,26 +981,24 @@ if (jobSeekerLoginForm) {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        message.textContent = result.message || result.error || "Incorrect email or password.";
+        message.textContent = result.message || "Incorrect email or password.";
         return;
       }
 
-      if (!result.token) {
-        message.textContent = "Login failed: authentication token missing.";
-        return;
-      }
-
-      sessionStorage.setItem("jobSeekerToken", result.token);
-      sessionStorage.setItem("jobSeekerUser", JSON.stringify(result.user));
+      sessionStorage.setItem(
+        "jobSeekerUser",
+        JSON.stringify(result.jobSeeker)
+      );
 
       message.textContent = "Login successful!";
 
     } catch (error) {
-      console.error(error);
+      console.error("Job seeker login error:", error);
       message.textContent = "Connection error. Please try again.";
     }
   });
 }
+
 
 // EMPLOYER LOGIN
 const employerLoginForm = document.getElementById("employerLoginForm");
