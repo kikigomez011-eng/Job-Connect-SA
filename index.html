@@ -929,12 +929,22 @@ if (jobSeekerRegisterForm) {
         body: JSON.stringify({ fullName, email, phone, password })
       });
 
-      const result = await response.json();
+    
+const responseText = await response.text();
 
-      if (!response.ok || !result.success) {
-        message.textContent = result.message || result.error || "Registration failed.";
-        return;
-      }
+let result = {};
+
+try {
+  result = responseText ? JSON.parse(responseText) : {};
+} catch (error) {
+  result.message = responseText;
+}
+
+if (!response.ok || result.success === false) {
+  message.textContent = result.message || "Registration failed. Please try again.";
+  return;
+}
+
 
       message.textContent = "Registration successful! You can now log in.";
       this.reset();
