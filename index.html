@@ -978,7 +978,10 @@ if (jobSeekerLoginForm) {
         body: JSON.stringify({ email, password })
       });
 
-      const result = await response.json();
+      const responseText = await response.text();
+console.log("LOGIN RESPONSE:", response.status, responseText);
+
+const result = JSON.parse(responseText);
 
       if (!response.ok || !result.success) {
         message.textContent = result.message || "Incorrect email or password.";
