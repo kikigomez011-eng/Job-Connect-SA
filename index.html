@@ -958,6 +958,7 @@ if (!response.ok || result.success === false) {
 
 
 
+
 // JOB SEEKER LOGIN
 const jobSeekerLoginForm = document.getElementById("jobSeekerLoginForm");
 
@@ -971,36 +972,54 @@ if (jobSeekerLoginForm) {
 
     message.textContent = "Logging in...";
 
+    let response;
+
     try {
-      const response = await fetch(JOB_API + "/login-job-seeker", {
+      response = await fetch(JOB_API + "/login-job-seeker", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify({ email, password })
       });
+    } catch (error) {
+      console.error("Login connection error:", error);
+      message.textContent = "Could not reach the login server. Please try again.";
+      return;
+    }
 
+    let result;
+
+    try {
       const responseText = await response.text();
-console.log("LOGIN RESPONSE:", response.status, responseText);
+      console.log("LOGIN RESPONSE:", response.status, responseText);
+      result = JSON.parse(responseText);
+    } catch (error) {
+      console.error("Login response error:", error);
+      message.textContent = "Unexpected server response. Please check the login API.";
+      return;
+    }
 
-const result = JSON.parse(responseText);
+    if (!response.ok || !result.success) {
+      message.textContent = result.message || "Incorrect email or password.";
+      return;
+    }
 
-      if (!response.ok || !result.success) {
-        message.textContent = result.message || "Incorrect email or password.";
-        return;
-      }
-
+    try {
       sessionStorage.setItem(
         "jobSeekerUser",
         JSON.stringify(result.jobSeeker)
       );
-
-      message.textContent = "Login successful!";
-
     } catch (error) {
-      console.error("Job seeker login error:", error);
-      message.textContent = "Connection error. Please try again.";
+      console.error("Session storage error:", error);
+      message.textContent = "Login succeeded, but your session could not be saved.";
+      return;
     }
+
+    message.textContent = "Login successful!";
   });
 }
+
 
 
 // EMPLOYER LOGIN
