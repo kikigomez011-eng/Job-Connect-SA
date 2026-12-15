@@ -1160,7 +1160,13 @@ document.getElementById("forgotPasswordForm").addEventListener("submit", async f
     );
 
     const result = await response.json();
-    message.textContent = result.message || "If the account exists, a reset link will be sent.";
+
+if (!response.ok || !result.success) {
+  message.textContent = "Error: " + (result.error || result.message || "Unable to send reset email.");
+  return;
+}
+
+message.textContent = result.message || "If the account exists, a reset link will be sent.";
   } catch (error) {
     message.textContent = "Connection error. Please try again.";
   }
