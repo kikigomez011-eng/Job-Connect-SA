@@ -1160,7 +1160,8 @@ document.getElementById("forgotPasswordForm").addEventListener("submit", async f
     );
 
     const result = await response.json();
-
+document.getElementById("forgotPasswordMessage").textContent =
+  "DEBUG: HTTP " + response.status + " | " + JSON.stringify(result);
 if (!response.ok || !result.success) {
   message.textContent = "Error: " + (result.error || result.message || "Unable to send reset email.");
   return;
